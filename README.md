@@ -24,6 +24,13 @@ Folder latihan: [`01-alur-nextjs-restoran`](./01-alur-nextjs-restoran/)
 > **"Dorong `'use client'` sejauh mungkin ke bawah (ke daun/daun ranting pohon komponen)!"**  
 > Jangan jadikan satu halaman utuh sebagai Client Component kalau yang butuh interaksi klik cuma satu tombol kecil. Cukup pisahin tombolnya jadi komponen terpisah (`TombolPesan.tsx`), sisanya biarkan Server Component (`page.tsx`) yang masak.
 
+### 3. Aturan Modularitas UI & Anti-File Gemuk (Wajib Rapi):
+> **"1 File Komponen UI Maksimal ~300–400 Baris — Jangan Bikin File Monolith!"**
+* **Pecah Komponen per Bagian:** Jika sebuah halaman punya **Filter**, **List/Tabel**, **Form**, dan **Modal**, wajib dipisah ke file masing-masing di folder `_components/` atau `components/<fitur>/` (contoh: `KasirModal.tsx`, `JadwalCard.tsx`, `FilterBar.tsx`).
+* **Pisahkan Helper & Types:** Fungsi format (`formatRupiah`, `formatTanggal`), konstanta, dan TypeScript `interface/type` taruh di `lib/` atau `types/`, jangan ditumpuk di file UI.
+* **Business Logic Tetap di Server:** Query database (Prisma) dan mutasi tetap di `app/actions/` (`'use server'`), komponen UI hanya menerima props & memanggil action.
+* **Sticky Header Rule:** Jika memakai `sticky top-0`, pembungkus luarnya wajib pakai `overflow-x-clip` (bukan `overflow-x-hidden`) agar header tetap menempel saat di-scroll di desktop, mobile, dan iOS Safari.
+
 ---
 
 ## Roadmap Belajar Selanjutnya (Kurikulum Tongkrongan):
@@ -130,6 +137,7 @@ Aturan mainnya:
 2. Terapkan filosofi dari SOP:
    - page.tsx wajib jadi Koki (Server Component).
    - Dorong 'use client' ke komponen kecil (Client Component/Pelayan) hanya jika ada interaksi klik/input.
+   - Modularitas UI: pecah komponen gemuk (>400 baris) ke sub-komponen di _components/ (Modal, Form, Card/Tabel terpisah), dan pisahkan helper/types ke lib/.
    - Data fetching di server, oper ke client via props/fallbackData.
    - Setiap rute penting wajib ada loading.tsx dan error.tsx.
 3. ⚠️ SYARAT MUTLAK: JANGAN ubah UI/UX, warna, form, atau fitur bisnis [NAMA_FOLDER_PROJECT] sedikit pun! Ubah cuma arsitektur di balik layarnya biar sesuai SOP.
@@ -172,11 +180,13 @@ Berikut KONTRAK WAJIB yang harus lu selesaikan sekaligus:
    - Gunakan tema Default Clean Light Mode (Background #f8fafc, Card #ffffff dengan border #e2e8f0, Teks #0f172a, Font Plus Jakarta Sans).
    - DESKTOP (>= 1024px): Layout Sidebar fixed di kiri, Main content grid simetris 2-4 kolom, aksi cepat terlihat jelas.
    - MOBILE (< 640px): 100% thumb-friendly, navigasi bawah (bottom navigation bar) atau collapsible menu, kartu full-width 1 kolom, font adaptif clamp(), tombol aksi minimal tinggi 44px agar mudah dipencet jempol.
+   - Jika memakai navbar sticky top-0, wrapper luar wajib menggunakan overflow-x-clip (bukan overflow-x-hidden) agar sticky berfungsi di iOS & mobile.
    - DILARANG menggunakan elemen mentah atau placeholder rusak. Semua form, modal, badge status, dan tabel harus rapi dan presisi.
 
 2. 👨‍🍳 KONTRAK ARSITEKTUR NEXT.JS (KOKI VS PELAYAN):
    - page.tsx WAJIB murni Server Component (Koki) yang fetching data awal di server (Prisma/DB).
    - Dorong 'use client' ke komponen anak (Pelayan) khusus yang punya event onClick, onChange, atau state form modal.
+   - MODULARITAS UI (ANTI-FILE GEMUK): Batasi 1 file komponen maksimal ~300-400 baris. Wajib pecah Modal, Form, Card/Tabel, dan Filter ke file terpisah di _components/ atau components/<fitur>/. Helper & types wajib dipisah ke lib/.
    - Buatkan file loading.tsx (skeleton shimmer yang pas dengan layout) dan error.tsx (dengan tombol reset) di rute-rute utama.
    - Form input WAJIB menggunakan Server Actions ('use server') dengan auto-refresh revalidatePath() atau router.refresh().
 
