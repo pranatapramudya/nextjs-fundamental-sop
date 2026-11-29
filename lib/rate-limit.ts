@@ -1,28 +1,26 @@
 // ⏱️ LIB RATE LIMITER SEDERHANA (TOKEN BUCKET / SLIDING WINDOW IN-MEMORY)
-// Di server production nyata, Anda bisa menghubungkannya ke Upstash Redis.
-// Tapi secara fundamental, algoritma intinya adalah membatasi request per IP address!
+// Di server production nyata dengan multi-instance, Anda bisa menghubungkannya ke Upstash Redis.
+// Standar BAB D.1 MASTER_SOP.md: Maksimal 5 percobaan gagal per 5 menit (5 * 60 * 1000 ms) pada endpoint login.
 
 interface RateLimitRecord {
   count: number;
   resetTime: number;
 }
 
-// Memory map untuk mencatat histori IP pengunjung
 const ipRequestMap = new Map<string, RateLimitRecord>();
 
 /**
  * Fungsi pembatas kecepatan (Rate Limiter)
- * @param ip IP Address client
- * @param limit Batas maksimal request yang diizinkan (misal: 5 request)
- * @param windowMs Rentang waktu dalam milidetik (misal: 10000 ms = 10 detik)
+ * @param key Identifier client (misal IP Address atau gabungan IP + No. HP)
+ * @param limit Batas maksimal request yang diizinkan (default: 5 request)
+ * @param windowMs Rentang waktu dalam milidetik (default: 5 menit = 300000 ms)
  */
-export function rateLimit(ip: string, limit: number = 5, windowMs: number = 10000) {
+export function rateLimit(key: string, limit: number = 5, windowMs: number = 5 * 60 * 1000) {
   const now = Date.now();
-  const record = ipRequestMap.get(ip);
+  const record = ipRequestMap.get(key);
 
-  // Jika IP baru pertama kali datang atau rentang waktu sudah kadaluarsa: Reset kuota!
   if (!record || now > record.resetTime) {
-    ipRequestMap.set(ip, {
+    ipRequestMap.set(key, {
       count: 1,
       resetTime: now + windowMs,
     });
@@ -33,7 +31,6 @@ export function rateLimit(ip: string, limit: number = 5, windowMs: number = 1000
     };
   }
 
-  // Jika masih dalam rentang waktu dan kuota masih ada:
   if (record.count < limit) {
     record.count += 1;
     return {
@@ -43,7 +40,6 @@ export function rateLimit(ip: string, limit: number = 5, windowMs: number = 1000
     };
   }
 
-  // JIKA SUDAH MELEBIHI KUOTA: BLOKIR BOT/SERANGAN!
   return {
     success: false,
     remaining: 0,

@@ -1,5 +1,7 @@
 # 📚 Jurnal Belajar Fundamental Next.js (Analogi Restoran Padang)
 
+> 🛡️ **MASTER SOP UTAMA (WAJIB BACA):** Lihat [`MASTER_SOP.md`](./MASTER_SOP.md) untuk standar resmi **Pre-Flight Keamanan, Proteksi API/Middleware, Integrasi Payment Gateway (Next.js + Mayar.id + Neon), dan Gerbang Deploy Production**.
+
 Catatan perjalanan belajar fundamental Next.js App Router dari nol sampai paham isi dalemannya.
 
 ---
